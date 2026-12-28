@@ -26,10 +26,10 @@ Saves are only ever read. Nothing is written into the game or its save folder.
 
 ## Downloading
 
-Built binaries for Windows and Linux are attached to each
+The Windows binary is attached to each
 [GitHub release](https://github.com/gabroberge/sinking-star-tracker/releases). Every push to
-`main` is also built and tested on both systems by the Build workflow, whose artifacts hold the
-binaries of that commit.
+`main` is also built and tested by the Build workflow, whose artifact holds the binary of that
+commit.
 
 ## Building
 
@@ -45,8 +45,8 @@ Tests: `cargo test`. The regression tests compare the model with expected dumps;
 files, see `docs/ANALYSIS.md` §2.8) and are skipped when it is missing.
 
 Releasing: set the version in `Cargo.toml`, commit, then push a tag `v<version>`; the Release
-workflow builds both systems, checks the tag against the crate version and publishes the release
-with the archives.
+workflow builds, checks the tag against the crate version and publishes the release with the
+archive.
 
 ## Using the viewer
 
