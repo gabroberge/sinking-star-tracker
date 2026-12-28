@@ -588,9 +588,23 @@ pub fn sidebar(ui: &mut Ui, input: &SideInput, prefs: &mut Prefs, panel_open: bo
     for warning in input.warnings {
         ui.label(RichText::new(warning).size(11.5).color(theme::WARN));
     }
+    if input.campaigns.is_empty() {
+        // a first start, or a folder with no save: say where the saves were looked for and offer the choice
+        ui.add_space(4.0);
+        ui.label(RichText::new("No save found").color(theme::WARN));
+        if let Some(dir) = input.saves_dir {
+            ui.label(RichText::new(format!("Looked in {}", dir.display())).size(11.5).color(theme::MUTED));
+        }
+        if ui.button("Pick the save folder…").on_hover_text("The folder the game saves to (Saved Games\\Order of the Sinking Star in the Windows user folder)").clicked() {
+            events.push(SideEvent::PickFolder);
+        }
+        if input.context.is_some() {
+            ui.label(RichText::new("A sample campaign is shown meanwhile.").size(11.5).color(theme::MUTED));
+        }
+        ui.add_space(4.0);
+    }
     let Some(context) = input.context else {
         ui.add_space(8.0);
-        widgets::muted(ui, "No save found. Open the folder the game saves to.");
         return events;
     };
     let model = &context.model;

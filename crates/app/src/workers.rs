@@ -213,7 +213,7 @@ pub fn watch_saves(dir: PathBuf, ctx: egui::Context) -> SavesWatcher {
                 }
                 last_poll = Instant::now();
                 if !dir.is_dir() {
-                    let _ = tx.send(WatchMsg::Error(format!("Not a folder: {}", dir.display())));
+                    let _ = tx.send(WatchMsg::Error("The save folder does not exist yet.".to_string()));
                     ctx.request_repaint();
                     std::thread::sleep(POLL);
                     continue;
