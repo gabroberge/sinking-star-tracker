@@ -1,0 +1,23 @@
+[package]
+name = "sinking-star-tracker-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Sinking Star Tracker domain library: save parsing, local game data pipeline, progression model, map and icon renderers"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+sha2.workspace = true
+base64.workspace = true
+chrono.workspace = true
+directories.workspace = true
+indexmap.workspace = true
+png = "0.17"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+
+[dev-dependencies]
+anyhow.workspace = true
