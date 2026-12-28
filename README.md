@@ -14,15 +14,22 @@ Rust, `eframe`/`egui`. No web view, no browser, no local server, no network. Win
    find one.
 2. Start `sinking-star-tracker`. On first launch it reads the game's `levels.package` and builds the
    progress data (a few seconds), then draws the map from the game's own models, materials and
-   textures and the marker icons from its models (about twenty seconds more; the map shows a
-   schematic terrain and simpler marks meanwhile). All of it is cached
-   under the OS application-data folder and rebuilt when the game updates.
+   textures and the marker icons from its models (about twenty seconds more, behind a loading
+   screen). All of it is cached under the OS application-data folder and rebuilt when the game
+   updates; later launches open in well under a second.
 3. The save folder is found automatically (Windows: `Saved Games\Order of the Sinking Star`;
    Linux: the Proton prefix of Steam app 499170). `SOKO_SAVES=<folder>` overrides it, and the
    campaign picker offers "Open another folder…". Every campaign in the folder is listed; the
    newest is followed until you pick one by hand. Saves are re-read when the game writes them.
 
 Saves are only ever read. Nothing is written into the game or its save folder.
+
+## Downloading
+
+Built binaries for Windows and Linux are attached to each
+[GitHub release](https://github.com/gabroberge/sinking-star-tracker/releases). Every push to
+`main` is also built and tested on both systems by the Build workflow, whose artifacts hold the
+binaries of that commit.
 
 ## Building
 
@@ -36,6 +43,10 @@ the workspace can break the linker; set `CARGO_TARGET_DIR` to a short path if th
 Tests: `cargo test`. The regression tests compare the model with expected dumps; they need
 `ref-data/` (an expected `progress.json` and model dumps made from the same game build and save
 files, see `docs/ANALYSIS.md` §2.8) and are skipped when it is missing.
+
+Releasing: set the version in `Cargo.toml`, commit, then push a tag `v<version>`; the Release
+workflow builds both systems, checks the tag against the crate version and publishes the release
+with the archives.
 
 ## Using the viewer
 
