@@ -2,8 +2,8 @@
 
 ## Embedded tables
 
-The files in `assets/` (`schema.json`, `level-table.json`, `walk-roles.json`,
-`wikitactics.txt`) and parts of the progression model derive from software by Pavel Djundik,
+The files in `assets/` (`schema.json`, `level-table.json`, `walk-roles.json`) and parts of the
+progression model derive from software by Pavel Djundik,
 used under the MIT License, whose notice must be kept:
 
     MIT License

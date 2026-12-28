@@ -159,5 +159,4 @@ pub enum Action {
     /// Opens a Find item: frames it and opens its panel or highlights its mark.
     OpenFindItem(String),
     SetLayer(String),
-    OpenUrl(String),
 }

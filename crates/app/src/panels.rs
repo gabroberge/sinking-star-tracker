@@ -258,9 +258,6 @@ pub fn level_panel(context: &ViewContext, level: usize) -> PanelOutput {
     blocks.extend(tower.blocks.clone());
     let route = route_section(context, data.p[2], &[ChainTarget::Level(level)], context.full_chain);
     blocks.extend(route.blocks.clone());
-    if !context.name_hidden(level) {
-        blocks.push(panel_foot(wiki_tactics_url(&data.n)));
-    }
     let doc = PanelDoc { key: PanelKey::Level(level), head: level_head(context, level), blocks };
 
     let required = gating_levels(data);
@@ -375,7 +372,6 @@ pub fn tower_panel(context: &ViewContext, tower_index: usize) -> PanelOutput {
     let targets: Vec<ChainTarget> = todo.iter().map(|&l| ChainTarget::Level(l)).collect();
     let route = route_section(context, tower.p[2], &targets, false);
     blocks.extend(route.blocks.clone());
-    blocks.push(panel_foot(None));
     let doc = PanelDoc { key: PanelKey::Tower(tower_index), head: PanelHead { icon: tower_emblem(tower), title: vec![Inline::text(tower_label(tower))], place: Vec::new() }, blocks };
 
     let mut links = route.links.clone();
@@ -441,7 +437,6 @@ pub fn gate_panel(context: &ViewContext, freezer_index: usize) -> PanelOutput {
     }
     let route = route_section(context, freezer.p[2], &[ChainTarget::Freezer(freezer_index)], false);
     blocks.extend(route.blocks.clone());
-    blocks.push(panel_foot(None));
     let doc = PanelDoc { key: PanelKey::Gate(freezer_index), head: PanelHead { icon: freezer_icon(context, freezer_index), title: vec![Inline::text(label)], place }, blocks };
 
     let signs_shown: Vec<usize> = freezer.signs.as_deref().unwrap_or(&[]).iter().filter_map(|s| game.sign_index.get(&s.pid).copied()).filter(|&s| context.sign_on(s)).collect();
@@ -504,7 +499,6 @@ pub fn sign_panel(context: &ViewContext, sign_index: usize) -> PanelOutput {
     }
     let route = route_section(context, sign.p[2], &[ChainTarget::Sign(sign_index)], false);
     blocks.extend(route.blocks.clone());
-    blocks.push(panel_foot(None));
     let doc = PanelDoc { key: PanelKey::Sign(sign_index), head: PanelHead { icon: Icon::Sign, title: vec![Inline::text("Sign")], place }, blocks };
 
     let mut links = route.links.clone();

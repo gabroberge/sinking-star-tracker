@@ -115,8 +115,6 @@ pub enum Block {
     Column { rows: Vec<Chip>, line_at: Option<usize> },
     /// A progress bar with a count after it.
     Progress { done: usize, total: usize, text: String },
-    /// Links at the foot of the panel.
-    Foot(Vec<(String, Action)>),
 }
 
 /// A panel's head: its icon, title (a name, or a spoiler chip) and place line.

@@ -203,16 +203,6 @@ pub fn block(ui: &mut Ui, block: &Block) -> Option<Action> {
                 ui.label(RichText::new(text).size(12.5).color(theme::MUTED));
             });
         }
-        Block::Foot(links) => {
-            ui.add_space(8.0);
-            ui.horizontal_wrapped(|ui| {
-                for (text, action) in links {
-                    if let Some(a) = link(ui, text, action) {
-                        out = Some(a);
-                    }
-                }
-            });
-        }
     }
     out
 }

@@ -70,8 +70,8 @@ crates/core   sinking-star-tracker-core   domain library, no GUI dependency
   cache       generated data and images cached by levels.package identity
   dump        regression dump
 crates/app    sinking-star-tracker  eframe application: map, sidebar, panels, file watching
-assets/       data embedded in the binary (schema.json, level table, ending stages, level roles,
-              wikitactics.txt); no game assets
+assets/       data embedded in the binary (schema.json, level table, ending stages, level roles);
+              no game assets
 ```
 
 ### 2.3 Game data is read locally, never redistributed
@@ -90,7 +90,7 @@ positions, map images or other game-derived data ship with the application.
 
 What ships embedded (not game assets): `schema.json`, the hand-written level table and pad
 routes, the ending stages, the static level roles (2.4) keyed by level name, Freezer pid and Sign
-pid, and `wikitactics.txt` (level tactics hints).
+pid. Nothing says how a puzzle is solved: the viewer shows progress, not hints.
 
 ### 2.4 No walk simulation
 

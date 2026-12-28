@@ -773,29 +773,6 @@ fn section_of(context: &ViewContext, z: f64, chain: NeedChain) -> RouteSection {
     RouteSection { blocks, links, levels: chain.levels.clone(), overlays, steps, frontier, points }
 }
 
-/// The links at the foot of a panel.
-pub fn panel_foot(wiki_url: Option<String>) -> Block {
-    let mut links = Vec::new();
-    if let Some(url) = wiki_url {
-        links.push(("WikiTactics".to_string(), Action::OpenUrl(url)));
-    }
-    Block::Foot(links)
-}
-
-/// The WikiTactics page of a level, by its name.
-pub fn wiki_tactics_url(level_name: &str) -> Option<String> {
-    const LIST: &str = include_str!("../../../assets/wikitactics.txt");
-    const SITE: &str = "https://sinkingstar.wikitactics.com/areas/";
-    for line in LIST.lines() {
-        let mut parts = line.trim().split(',');
-        let (Some(level), Some(area), Some(anchor)) = (parts.next(), parts.next(), parts.next()) else { continue };
-        if level == level_name && !area.is_empty() && !anchor.is_empty() {
-            return Some(format!("{SITE}{area}/#{anchor}"));
-        }
-    }
-    None
-}
-
 /// A level's name as the tooltips and rows show it.
 pub fn level_name_text_of(context: &ViewContext, level: usize) -> String {
     level_name_text(&context.model.name_hidden, &context.game, level)

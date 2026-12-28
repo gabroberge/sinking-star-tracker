@@ -705,7 +705,6 @@ impl App {
                 self.dirty = true;
             }
             Action::SetLayer(_) => self.dirty = true,
-            Action::OpenUrl(url) => ctx.open_url(egui::OpenUrl::new_tab(url)),
         }
     }
 
