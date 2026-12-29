@@ -1016,10 +1016,27 @@ impl eframe::App for App {
     }
 }
 
+/// The window's icon, decoded from the PNG embedded in the binary.
+fn window_icon() -> Option<egui::IconData> {
+    const PNG: &[u8] = include_bytes!("../../../assets/icon/icon-256.png");
+    let mut reader = png::Decoder::new(PNG).read_info().ok()?;
+    let mut buf = vec![0; reader.output_buffer_size()];
+    let info = reader.next_frame(&mut buf).ok()?;
+    if info.color_type != png::ColorType::Rgba || info.bit_depth != png::BitDepth::Eight {
+        return None;
+    }
+    buf.truncate(info.buffer_size());
+    Some(egui::IconData { rgba: buf, width: info.width, height: info.height })
+}
+
 fn main() -> eframe::Result<()> {
     sinking_star_tracker_core::cache::adopt_previous_app_data();
+    let mut viewport = egui::ViewportBuilder::default().with_title(sinking_star_tracker_core::APP_NAME).with_inner_size([1380.0, 860.0]).with_min_inner_size([900.0, 560.0]).with_app_id(sinking_star_tracker_core::APP_ID);
+    if let Some(icon) = window_icon() {
+        viewport = viewport.with_icon(Arc::new(icon));
+    }
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_title(sinking_star_tracker_core::APP_NAME).with_inner_size([1380.0, 860.0]).with_min_inner_size([900.0, 560.0]).with_app_id(sinking_star_tracker_core::APP_ID),
+        viewport,
         multisampling: 4,
         ..Default::default()
     };
