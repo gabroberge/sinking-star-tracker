@@ -48,11 +48,14 @@ fn modulo(value: i64, modulus: i64) -> i64 {
     value.rem_euclid(modulus)
 }
 
-/// The region states of each fog entity in the history, by pid: the history's own, raised by its newest Fog_Of_War
-/// diffs.
+/// The region states of each fog entity in the history, by pid: a new campaign's, then the history's own,
+/// raised by its newest Fog_Of_War diffs. A save that has cleared nothing yet still shows the start.
 fn region_states(prog: &Progress, history: &History, schema: &Schema) -> HashMap<u32, Vec<u8>> {
     let pids: std::collections::HashSet<u32> = prog.fog.primary.iter().map(|f| f.pid).chain(prog.fog.boxes.iter().map(|b| b.pid)).collect();
-    let mut states: HashMap<u32, Vec<u8>> = history.fog_states.iter().map(|(pid, regions)| (*pid, regions.clone())).collect();
+    let mut states: HashMap<u32, Vec<u8>> = crate::save::start_fog_states(prog);
+    for (pid, regions) in &history.fog_states {
+        states.insert(*pid, regions.clone());
+    }
     let decoder = BlobDecoder::new(schema);
     for action in &history.actions {
         let UndoAction::Entity(action) = action else { continue };
