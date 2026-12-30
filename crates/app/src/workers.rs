@@ -225,7 +225,18 @@ pub fn watch_saves(dir: PathBuf, ctx: egui::Context) -> SavesWatcher {
                     // the refresh button: parse everything again, whether or not the files look changed
                     known.clear();
                 }
-                let folders = scan_campaigns(&dir);
+                // the game rewrites a save whole: wait until the folder has stopped changing before reading it,
+                // or a half-written history could parse clean with its newest records missing
+                let mut folders = scan_campaigns(&dir);
+                for _ in 0..20 {
+                    std::thread::sleep(Duration::from_millis(150));
+                    let again = scan_campaigns(&dir);
+                    let same = again.len() == folders.len() && again.iter().zip(&folders).all(|(a, b)| same_files(a, b));
+                    folders = again;
+                    if same {
+                        break;
+                    }
+                }
                 let mut changed = folders.len() != known.len();
                 let mut next: Vec<(CampaignFolder, Arc<LoadedCampaign>)> = Vec::new();
                 for folder in folders {

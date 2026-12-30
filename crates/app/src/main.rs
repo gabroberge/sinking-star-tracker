@@ -150,6 +150,9 @@ struct App {
     pending: Vec<Action>,
     /// The campaign the map's view was set up for.
     map_for: Option<String>,
+    /// The map layers the fog had uncovered for the campaign the map shows: a layer once known stays known, so a
+    /// save read while the game writes it cannot throw the map back to the ground.
+    known_layers: Option<(String, Vec<String>)>,
     script: Option<script::Script>,
     /// When the application started, for the script mode's timings.
     started: std::time::Instant,
@@ -188,6 +191,7 @@ impl App {
             search: String::new(),
             pending: Vec::new(),
             map_for: None,
+            known_layers: None,
             script: script::Script::from_env(),
             started: std::time::Instant::now(),
         };
@@ -355,7 +359,7 @@ impl App {
             if let Some(map) = &mut self.map {
                 map.restore(&kept, &default_layer);
             }
-            self.map_for = Some(name);
+            self.map_for = Some(name.clone());
         }
         let map_layer = {
             let map = self.map.get_or_insert_with(|| {
@@ -369,13 +373,21 @@ impl App {
                 }
                 map
             });
-            // a layer the fog does not know is left for one it does
-            if hide {
-                let known = model.known.clone().unwrap_or_else(|| vec!["ground".to_string()]);
-                if !known.contains(&map.layer) {
-                    map.set_layer(&default_layer);
+            // a layer the fog does not know is left for one it does; one it knew stays known
+            let mut known = model.known.clone().unwrap_or_else(|| vec!["ground".to_string()]);
+            if let Some((for_name, before)) = &self.known_layers {
+                if *for_name == name {
+                    for layer in before {
+                        if !known.contains(layer) {
+                            known.push(layer.clone());
+                        }
+                    }
                 }
             }
+            if hide && !known.contains(&map.layer) {
+                map.set_layer(&default_layer);
+            }
+            self.known_layers = Some((name.clone(), known));
             Some(map.layer.clone())
         };
         let Some(campaign) = self.current_mut() else { return };
