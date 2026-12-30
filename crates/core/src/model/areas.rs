@@ -18,10 +18,13 @@ pub fn area_name(area: &Area) -> String {
     display.to_string()
 }
 
-/// Area_Pins the hero has activated: the newest `activated` per pin in the history, plus the ones a new game starts
-/// with.
+/// Area_Pins the hero has activated: the ones a new game starts with, then the newest `activated` per pin in the
+/// history.
 pub fn active_pins(game: &Game, history: Option<&History>, latest: Option<&LatestValues>) -> HashSet<u32> {
-    let mut pins_on: HashSet<u32> = history.map(|h| h.pins_on.iter().copied().collect()).unwrap_or_default();
+    let mut pins_on: HashSet<u32> = game.prog.fog.start.pins.iter().copied().collect();
+    if let Some(history) = history {
+        pins_on.extend(history.pins_on.iter().copied());
+    }
     for area in &game.prog.areas {
         if latest_flag(latest, area.pin, "activated", pins_on.contains(&area.pin)) {
             pins_on.insert(area.pin);

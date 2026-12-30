@@ -158,11 +158,13 @@ pub struct SavesWatcher {
     pub rx: Receiver<WatchMsg>,
     stop: Arc<AtomicBool>,
     kick: Arc<AtomicBool>,
+    force: Arc<AtomicBool>,
 }
 
 impl SavesWatcher {
-    /// Asks the thread to read the folder again now.
+    /// Asks the thread to read every file of the folder again now, changed or not.
     pub fn refresh(&self) {
+        self.force.store(true, Ordering::Relaxed);
         self.kick.store(true, Ordering::Relaxed);
     }
 }
@@ -185,7 +187,8 @@ pub fn watch_saves(dir: PathBuf, ctx: egui::Context) -> SavesWatcher {
     let (tx, rx): (Sender<WatchMsg>, Receiver<WatchMsg>) = channel();
     let stop = Arc::new(AtomicBool::new(false));
     let kick = Arc::new(AtomicBool::new(true));
-    let watcher = SavesWatcher { dir: dir.clone(), rx, stop: stop.clone(), kick: kick.clone() };
+    let force = Arc::new(AtomicBool::new(false));
+    let watcher = SavesWatcher { dir: dir.clone(), rx, stop: stop.clone(), kick: kick.clone(), force: force.clone() };
     std::thread::Builder::new()
         .name("saves".into())
         .spawn(move || {
@@ -217,6 +220,10 @@ pub fn watch_saves(dir: PathBuf, ctx: egui::Context) -> SavesWatcher {
                     ctx.request_repaint();
                     std::thread::sleep(POLL);
                     continue;
+                }
+                if force.swap(false, Ordering::Relaxed) {
+                    // the refresh button: parse everything again, whether or not the files look changed
+                    known.clear();
                 }
                 let folders = scan_campaigns(&dir);
                 let mut changed = folders.len() != known.len();
